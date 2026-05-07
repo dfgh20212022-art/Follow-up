@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام رائد التعليمي - الإصدار الاحترافي v10.0 متعدد المدارس</title>
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/2940/2940651.png">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --secondary: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --nav-item: #e0e7ff;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
+        body { background-color: var(--bg); color: #1e293b; line-height: 1.6; position: relative; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .screen { animation: slideIn 0.2s ease-out; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .card { background: var(--card); border-radius: 16px; padding: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 20px; position: relative; }
+        .btn { border: none; padding: 12px 20px; border-radius: 10px; font-weight: 600; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; gap: 8px; justify-content: center; font-size: 0.95rem; white-space: nowrap; }
+        .btn:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+        .btn-success { background: var(--success); color: white; }
+        .btn-ghost { background: #f1f5f9; color: #475569; }
+        .btn-warning { background: var(--warning); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-sm { padding: 8px 14px; font-size: 0.85rem; border-radius: 8px; }
+        .grid-menu { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 15px; }
+        .nav-card { background: var(--nav-item); color: var(--primary-dark); padding: 20px; border-radius: 12px; text-align: center; cursor: pointer; border: 1px solid #c7d2fe; transition: 0.3s; font-weight: bold; }
+        .nav-card:hover { background: var(--primary); color: white; transform: scale(1.02); box-shadow: 0 6px 20px rgba(37,99,235,0.25); }
+        .menu-item { background: white; padding: 25px; border-radius: 15px; text-align: center; cursor: pointer; border: 1px solid #e2e8f0; transition: 0.3s; }
+        .menu-item:hover { border-color: var(--primary); box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+        .menu-item i { font-size: 1.8rem; color: var(--primary); margin-bottom: 10px; display: block; }
+        .table-res { overflow-x: auto; background: white; border-radius: 12px; margin-top: 10px; }
+        table { width: 100%; border-collapse: collapse; min-width: 700px; }
+        th { background: #f8fafc; padding: 15px; text-align: right; border-bottom: 2px solid #e2e8f0; font-size: 0.9rem; white-space: nowrap; }
+        td { padding: 12px 15px; border-bottom: 1px solid #f1f5f9; font-size: 0.9rem; }
+        input, select, textarea { width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; margin-top: 5px; font-family: 'Tajawal', sans-serif; font-size: 0.95rem; transition: 0.2s; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+        .hidden { display: none !important; }
+        .msg-card { background: #fffbeb; border-right: 4px solid var(--warning); padding: 15px; margin-bottom: 10px; border-radius: 8px; font-size: 0.9rem; position: relative; }
+        .breadcrumb { display: flex; align-items: center; gap: 8px; color: var(--secondary); margin-bottom: 15px; font-size: 0.9rem; flex-wrap: wrap; }
+        .breadcrumb b { color: var(--primary); }
+        .dropdown-wrapper { position: absolute; top: 15px; left: 15px; z-index: 100; }
+        .dropdown-toggle { background: transparent; border: none; font-size: 1.6rem; cursor: pointer; color: white; padding: 8px 12px; border-radius: 8px; transition: 0.2s; line-height: 1; }
+        .dropdown-toggle:hover { background: rgba(255,255,255,0.2); }
+        .dropdown-menu { position: absolute; top: 100%; left: 0; background: white; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); min-width: 300px; padding: 20px; display: none; z-index: 200; color: #1e293b; text-align: right; animation: fadeIn 0.2s ease-out; }
+        .dropdown-menu.show { display: block; }
+        .dropdown-menu h4 { margin-bottom: 12px; color: var(--primary); border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
+        .dropdown-menu .info-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 0.9rem; }
+        .dropdown-menu .info-row span:first-child { color: var(--secondary); font-weight: 500; }
+        .dropdown-menu .info-row span:last-child { font-weight: 600; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        .pending-card { background: #fff5f5; border-right: 4px solid var(--danger); padding: 12px 15px; margin-bottom: 8px; border-radius: 8px; font-size: 0.85rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+        .pending-card .hw-detail { display: flex; flex-direction: column; gap: 3px; }
+        .pending-card .hw-date { font-size: 0.75rem; color: var(--secondary); background: #f1f5f9; padding: 3px 8px; border-radius: 20px; white-space: nowrap; }
+        .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+        .badge-danger { background: #fee2e2; color: var(--danger); }
+        .badge-success { background: #d1fae5; color: #065f46; }
+        .badge-info { background: #e0f2fe; color: #075985; }
+        .permission-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin: 10px 0; }
+        .perm-item { display: flex; align-items: center; gap: 8px; background: #f8fafc; padding: 10px; border-radius: 8px; font-size: 0.85rem; }
+        .perm-item input[type="checkbox"] { width: auto; margin: 0; }
+        @media (max-width:600px) {
+            .grid-menu { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+            .card { padding: 15px; }
+            .btn { padding: 10px 14px; font-size: 0.85rem; }
+            .dropdown-menu { min-width: 260px; left: -10px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- شاشة الترحيب الرئيسية -->
+    <section id="scWelcome" class="screen card" style="max-width:500px; margin:60px auto; text-align:center;">
+    <img src="https://img.magnific.com/vecteurs-premium/icone-emplacement-enseignement_192037-1808.jpg" width="100" style="margin-bottom:20px;" alt="شعار">
+    <h2>نظام المتابعة الذكية</h2>
+    <p style="color:var(--secondary); margin-bottom:30px;">تواصل تعليمي مباشر وسحابي  - v10.0</p>
+    <button class="btn btn-primary" style="width:100%;" onclick="showScreen('scSchoolSelect')"><i class="fas fa-sign-in-alt"></i> دخول إلى المدرسة</button>
+    
+    <hr style="margin:15px 0; border-color:#e2e8f0;">
+    <small style="color:var(--secondary);">المدارس المسجلة تظهر في شاشة الدخول</small>
+    
+    <!-- ✅ الأيقونات الدائرية الثلاث -->
+    <div style="display:flex; gap:15px; justify-content:center; margin-top:15px;">
+        <!-- هاتف -->
+        <div onclick="window.location.href='tel:777322813'" style="width:25px; height:25px; border-radius:50%; background:var(--primary); display:flex; align-items:center; justify-content:center; cursor:pointer; transition:0.3s; box-shadow:0 4px 10px rgba(37,99,235,0.3);" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" title="اتصال هاتفي">
+            <i class="fas fa-phone" style="color:white; font-size:.6rem;"></i>
+        </div>
+        
+        <!-- واتساب -->
+        <div onclick="window.open('https://wa.me/777322813', '_blank')" style="width:25px; height:25px; border-radius:50%; background:var(--success); display:flex; align-items:center; justify-content:center; cursor:pointer; transition:0.3s; box-shadow:0 4px 10px rgba(16,185,129,0.3);" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" title="واتساب">
+            <i class="fab fa-whatsapp" style="color:white; font-size:1.rem;"></i>
+        </div>
+        
+        <!-- إضافة مدرسة -->
+        <div onclick="adminRegisterSchool()" style="width:20px; height:20px; border-radius:50%; background:var(--warning); display:flex; align-items:center; justify-content:center; cursor:pointer; transition:0.3s; box-shadow:0 4px 10px rgba(245,158,11,0.3);" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" title="تسجيل مدرسة جديدة">
+            <i class="fas fa-plus" style="color:white; font-size:1.3rem;"></i>
+        </div>
+    </div>
+</section>
+
+    <!-- شاشة تسجيل مدرسة جديدة -->
+    <section id="scRegisterSchool" class="screen hidden card" style="max-width:500px; margin:40px auto;">
+        <h3><i class="fas fa-school"></i> تسجيل مدرسة جديدة</h3>
+        <p style="color:var(--secondary); margin-bottom:20px;">أنشئ حساباً جديداً لمدرستك بقاعدة بيانات مستقلة</p>
+        <label>اسم المدرسة *</label>
+        <input type="text" id="regSchoolName" placeholder="مثال: مدرسة النور الابتدائية">
+        <label>عنوان المدرسة</label>
+        <input type="text" id="regSchoolAddr" placeholder="المدينة، الحي، الشارع">
+        <label>كود المدرسة * (سيستخدم للدخول)</label>
+        <input type="text" id="regSchoolCode" placeholder="كود فريد مثل: school123" style="direction:ltr;">
+        <label>كلمة مرور مدير المدرسة *</label>
+        <input type="password" id="regManagerPass" placeholder="كلمة مرور المدير" style="direction:ltr;text-align:center;">
+        <small style="color:var(--secondary); display:block; margin-top:5px;">🔐 كلمة المرور الافتراضية: 009988</small>
+        <button class="btn btn-success" style="width:100%; margin-top:15px;" onclick="registerSchool()"><i class="fas fa-check-circle"></i> تسجيل المدرسة</button>
+        <button class="btn btn-ghost" style="width:100%; margin-top:10px;" onclick="showScreen('scWelcome')"><i class="fas fa-arrow-right"></i> رجوع</button>
+    </section>
+
+    <!-- شاشة اختيار المدرسة وتسجيل الدخول -->
+    <section id="scSchoolSelect" class="screen hidden card" style="max-width:500px; margin:40px auto;">
+        <h3><i class="fas fa-building"></i> الدخول إلى المدرسة</h3>
+        <p style="color:var(--secondary); margin-bottom:15px;">اختر المدرسة وأدخل بيانات الدخول</p>
+        <label>كود المدرسة</label>
+        <input type="text" id="schoolCodeInput" placeholder="أدخل كود المدرسة" style="direction:ltr;" oninput="checkSchoolExists()">
+        <div id="schoolPreview" class="hidden" style="margin:10px 0; padding:12px; background:#f0fdf4; border-radius:8px; border-right:4px solid var(--success);"></div>
+        <div id="schoolNotFound" class="hidden" style="margin:10px 0; padding:12px; background:#fff5f5; border-radius:8px; border-right:4px solid var(--danger); color:var(--danger);"></div>
+        <hr style="margin:15px 0; border-color:#e2e8f0;">
+        <label style="font-weight:bold;">نوع الدخول:</label>
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin:10px 0;">
+            <button class="btn btn-primary btn-sm" onclick="setLoginType('teacher')" id="btnLoginTeacher"><i class="fas fa-chalkboard-teacher"></i> معلم</button>
+            <button class="btn btn-outline btn-sm" onclick="setLoginType('parent')" id="btnLoginParent"><i class="fas fa-user-friends"></i> ولي أمر</button>
+            <button class="btn btn-warning btn-sm" onclick="setLoginType('manager')" id="btnLoginManager"><i class="fas fa-crown"></i> مدير</button>
+        </div>
+        <div id="loginFieldsTeacher" class="hidden">
+            <label>كود المعلم</label><input type="text" id="teacherCodeInput" placeholder="كود المعلم" style="direction:ltr;">
+            <label>كلمة المرور</label><input type="password" id="teacherPassInput" placeholder="كلمة المرور" style="direction:ltr;text-align:center;">
+        </div>
+        <div id="loginFieldsParent" class="hidden">
+            <label>كود الطالب</label><input type="text" id="parentCodeInput" placeholder="كود الطالب" style="direction:ltr;">
+            <div id="savedCodesGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(100px,1fr)); gap:8px; margin-top:10px;"></div>
+        </div>
+        <div id="loginFieldsManager" class="hidden">
+            <label>كلمة مرور المدير</label><input type="password" id="managerPassInput" placeholder="كلمة المرور" style="direction:ltr;text-align:center;">
+        </div>
+        <button class="btn btn-primary" style="width:100%; margin-top:15px;" id="btnDoLogin" onclick="doLogin()" disabled><i class="fas fa-sign-in-alt"></i> دخول</button>
+        <button class="btn btn-ghost" style="width:100%; margin-top:10px;" onclick="showScreen('scWelcome')"><i class="fas fa-arrow-right"></i> رجوع</button>
+    </section>
+
+    <!-- شاشة لوحة تحكم المعلم -->
+    <section id="scTeacherHome" class="screen hidden">
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+                <h2><i class="fas fa-tachometer-alt"></i> لوحة التحكم - معلم</h2>
+                <small id="syncStatus" style="color:var(--success);"><i class="fas fa-cloud"></i> سحابي متصل | <span id="teacherSchoolName"></span></small>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button class="btn btn-outline btn-sm" onclick="showReports()"><i class="fas fa-file-excel"></i> التقارير</button>
+                <button class="btn btn-success btn-sm" onclick="addClass()" id="btnAddClassT"><i class="fas fa-plus"></i> فصل جديد</button>
+            </div>
+        </div>
+        <div id="inboxSection" class="card hidden">
+            <h3><i class="fas fa-inbox"></i> رسائل أولياء الأمور</h3>
+            <div id="teacherMessages"></div>
+        </div>
+        <h3 style="margin-bottom:10px;">الفصول الدراسية</h3>
+        <div id="classList" class="grid-menu"></div>
+        <button class="btn btn-ghost" style="width:100%; margin-top:20px;" onclick="logoutToSchoolSelect()"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</button>
+    </section>
+
+    <!-- شاشة تفاصيل الفصل -->
+    <section id="scClassDetails" class="screen hidden">
+        <div class="breadcrumb" id="tBreadcrumb"></div>
+        <div class="card" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px,1fr)); gap:10px; margin-bottom:15px;">
+            <button class="btn btn-warning btn-sm" onclick="goToToday()" id="btnGoTodayT"><i class="fas fa-bolt"></i> حصة اليوم</button>
+            <button class="btn btn-ghost btn-sm" onclick="showTimetableSetup()" id="btnTimetableT"><i class="fas fa-table"></i> الجدول</button>
+            <button class="btn btn-ghost btn-sm" onclick="showStudentManager()" id="btnStudentsT"><i class="fas fa-users"></i> الطلاب</button>
+            <button class="btn btn-ghost btn-sm" onclick="addMonthPrompt()" id="btnAddMonthT"><i class="fas fa-calendar-plus"></i> إضافة شهر</button>
+        </div>
+        <h3 id="tMenuTitle" style="margin-bottom:15px;">الفترات الزمنية</h3>
+        <div id="tContentGrid" class="grid-menu"></div>
+        <div id="tNavBack" class="hidden" style="margin-top:20px;">
+            <button id="tBackBtn" class="btn btn-primary" style="width:100%"><i class="fas fa-arrow-right"></i> رجوع للخلف</button>
+        </div>
+        <button class="btn btn-ghost" style="width:100%; margin-top:20px;" onclick="showScreen('scTeacherHome')"><i class="fas fa-arrow-left"></i> خروج من الفصل</button>
+    </section>
+
+    <!-- شاشة التقارير -->
+    <section id="scReports" class="screen hidden card">
+        <h3><i class="fas fa-chart-bar"></i> مركز التقارير والتصدير</h3>
+        <p style="color:var(--secondary); margin-bottom:15px;">تصدير بيانات الطلاب والحصص بتنسيق Excel</p>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:15px 0;">
+            <button class="btn btn-primary" onclick="exportData('day')"><i class="fas fa-calendar-day"></i> تقرير اليوم</button>
+            <button class="btn btn-primary" onclick="exportData('all')"><i class="fas fa-file-excel"></i> تقرير شامل</button>
+        </div>
+        <hr style="margin:15px 0; border-color:#e2e8f0;">
+        <h4 style="margin-bottom:10px;">تقرير طالب محدد</h4>
+        <div style="position:relative;">
+            <input type="text" id="repSearch" oninput="showSuggestions(this.value)" placeholder="ابحث عن طالب..." autocomplete="off">
+            <div id="searchSuggestions" class="hidden" style="background:white; border:1px solid #ddd; border-radius:8px; position:absolute; width:100%; z-index:100; max-height:200px; overflow-y:auto; box-shadow:0 10px 30px rgba(0,0,0,0.1);"></div>
+        </div>
+        <div id="studentPreview" class="hidden" style="margin-top:10px; padding:12px; background:#f8fafc; border-radius:8px;"></div>
+        <button class="btn btn-success" style="width:100%; margin-top:10px;" onclick="exportStudentReport()"><i class="fas fa-download"></i> تصدير إكسل للطالب</button>
+        <button class="btn btn-ghost" style="width:100%; margin-top:15px;" onclick="showScreen('scTeacherHome')"><i class="fas fa-arrow-right"></i> رجوع</button>
+    </section>
+
+    <!-- شاشة رصد الحصة -->
+    <section id="scEntry" class="screen hidden">
+        <div class="breadcrumb" id="bcEntry"></div>
+        <div class="card">
+            <label style="font-weight:bold;"><i class="fas fa-pencil-alt"></i> الواجب المنزلي الجديد:</label>
+            <textarea id="taskInput" placeholder="اكتب الواجب المنزلي..." rows="3"></textarea>
+        </div>
+        <div class="card" style="background:#fffbeb; border-right:4px solid var(--warning);">
+            <small id="prevHwInfo" style="color:#92400e;"></small>
+        </div>
+        <div class="table-res card">
+            <table>
+                <thead><tr><th>الطالب</th><th>حضور</th><th>حل الواجب السابق</th><th>مشاركة</th><th>سلوك</th><th>ملاحظة</th></tr></thead>
+                <tbody id="entryBody"></tbody>
+            </table>
+        </div>
+        <button class="btn btn-primary" style="width:100%; height:55px; margin-top:20px;" onclick="saveEntry()"><i class="fas fa-save"></i> حفظ ورفع البيانات</button>
+        <button class="btn btn-ghost" style="width:100%; margin-top:8px;" onclick="showScreen('scClassDetails')"><i class="fas fa-times"></i> إلغاء والعودة</button>
+    </section>
+
+    <!-- شاشة بوابة ولي الأمر -->
+    <section id="scParentDash" class="screen hidden">
+        <div id="pHeader" class="card" style="background:var(--primary); color:white; padding-right:60px; position:relative;">
+            <span id="pStudentName" style="font-size:1.3rem; font-weight:bold;"></span><br>
+            <span id="pClassName" style="font-size:0.9rem; opacity:0.9;"></span>
+            <span id="pSchoolNameLabel" style="font-size:0.8rem; opacity:0.8; display:block;"></span>
+            <div class="dropdown-wrapper">
+                <button class="dropdown-toggle" onclick="toggleStudentInfoDropdown()">☰</button>
+                <div class="dropdown-menu" id="studentInfoDropdown"></div>
+            </div>
+        </div>
+        <div class="card" style="background:#fff5f5; border-right:5px solid var(--danger);">
+            <h4 style="color:var(--danger); margin-bottom:12px;"><i class="fas fa-exclamation-triangle"></i> واجبات متبقية:</h4>
+            <div id="pendingHwList"></div>
+        </div>
+        <div class="grid-menu" id="pMainMenu" style="margin-bottom:15px;">
+            <button class="btn btn-warning btn-sm" onclick="goToToday(true)"><i class="fas fa-calendar-day"></i> حصة اليوم</button>
+            <button class="btn btn-outline btn-sm" onclick="renderMonthsP()"><i class="fas fa-folder-open"></i> السجلات الشهرية</button>
+            <button class="btn btn-primary btn-sm" onclick="showSuggestionBox()"><i class="fas fa-paper-plane"></i> مراسلة المعلم</button>
+        </div>
+        <h3 id="pNavTitle" style="margin:20px 0 10px;">استعراض البيانات</h3>
+        <div id="pContentGrid" class="grid-menu"></div>
+        <div id="pTimeline" class="hidden"></div>
+        <div id="pSubNav" class="hidden" style="margin-top:20px;">
+            <button id="pBackBtn" class="btn btn-ghost" style="width:100%"><i class="fas fa-chevron-right"></i> رجوع</button>
+        </div>
+        <button class="btn btn-ghost" style="width:100%; margin-top:20px;" onclick="logoutToSchoolSelect()"><i class="fas fa-sign-out-alt"></i> خروج</button>
+    </section>
+
+    <!-- شاشة مراسلة المعلم -->
+    <section id="scSuggestionBox" class="screen hidden card" style="max-width:500px; margin:40px auto;">
+        <h3><i class="fas fa-paper-plane"></i> إرسال رسالة للمعلم</h3>
+        <p id="suggestTarget" style="font-size:0.8rem; margin-bottom:10px; color:var(--secondary);"></p>
+        <textarea id="suggestText" rows="4" placeholder="اكتب ملاحظتك هنا..."></textarea>
+        <button class="btn btn-primary" style="width:100%; margin-top:15px;" onclick="sendSuggestion()"><i class="fas fa-send"></i> إرسال</button>
+        <button class="btn btn-ghost" style="width:100%; margin-top:10px;" onclick="showScreen('scParentDash')"><i class="fas fa-times"></i> إلغاء</button>
+    </section>
+
+    <!-- شاشة إدارة الطلاب -->
+    <section id="scStudents" class="screen hidden card">
+        <h3><i class="fas fa-users"></i> إدارة الطلاب</h3>
+        <p style="color:var(--secondary); margin-bottom:15px;">إضافة أو استيراد أو حذف الطلاب</p>
+        <div style="display:flex; gap:10px; margin:15px 0; flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" onclick="addStForm()"><i class="fas fa-user-plus"></i> إضافة طالب</button>
+            <input type="file" id="xlInput" accept=".xlsx, .xls" style="display:none" onchange="importXL(this)">
+            <button class="btn btn-outline btn-sm" onclick="document.getElementById('xlInput').click()"><i class="fas fa-upload"></i> استيراد Excel</button>
+        </div>
+        <div id="stFormContainer" class="hidden card" style="background:#f8fafc; margin-bottom:15px;"></div>
+        <div class="table-res">
+            <table>
+                <thead><tr><th>الاسم</th><th>الكود</th><th>رقم ولي الأمر</th><th>العنوان</th><th>حذف</th></tr></thead>
+                <tbody id="stTableBody"></tbody>
+            </table>
+        </div>
+        <button class="btn btn-ghost" style="width:100%; margin-top:20px;" onclick="showScreen('scClassDetails')"><i class="fas fa-arrow-right"></i> رجوع للفصل</button>
+    </section>
+
+    <!-- شاشة إعداد الجدول -->
+    <section id="scTimetableSetup" class="screen hidden card">
+        <h3><i class="fas fa-table"></i> جدول الحصص الأسبوعي</h3>
+        <p style="color:var(--secondary); margin-bottom:15px;">اختر المواد المرتبة لكل يوم</p>
+        <div class="table-res">
+            <table>
+                <thead><tr><th>اليوم</th><th>المواد (اختر بالترتيب)</th></tr></thead>
+                <tbody id="ttBody"></tbody>
+            </table>
+        </div>
+        <button class="btn btn-primary" style="width:100%; margin-top:15px;" onclick="saveTimetable()"><i class="fas fa-save"></i> حفظ الجدول</button>
+        <button class="btn btn-ghost" style="width:100%; margin-top:10px;" onclick="showScreen('scClassDetails')"><i class="fas fa-arrow-right"></i> رجوع للفصل</button>
+    </section>
+
+    <!-- شاشة لوحة المدير -->
+    <section id="scManagerDashboard" class="screen hidden">
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+                <h2><i class="fas fa-crown"></i> لوحة تحكم مدير المدرسة</h2>
+                <small style="color:var(--success);"><span id="managerSchoolName"></span></small>
+            </div>
+        </div>
+        <div class="grid-menu" style="margin-bottom:20px;">
+            <div class="menu-item" onclick="showManagerTeachers()">
+                <i class="fas fa-chalkboard-teacher"></i><strong>إدارة المعلمين</strong><small>إضافة معلمين وصلاحيات</small>
+            </div>
+            <div class="menu-item" onclick="showManagerClasses()">
+                <i class="fas fa-university"></i><strong>إدارة الفصول</strong><small>عرض وإدارة الفصول</small>
+            </div>
+            <div class="menu-item" onclick="showManagerSubjects()">
+                <i class="fas fa-book"></i><strong>إدارة المواد الدراسية</strong><small>إضافة وتنظيم المواد</small>
+            </div>
+            <div class="menu-item" onclick="showReports()">
+                <i class="fas fa-file-excel"></i><strong>التقارير</strong><small>تصدير البيانات</small>
+            </div>
+            <div class="menu-item" onclick="changeManagerPassword()">
+                <i class="fas fa-key"></i><strong>تغيير كلمة المرور</strong><small>تحديث كلمة مرور المدير</small>
+            </div>
+        </div>
+        <div id="managerContent"></div>
+        <button class="btn btn-ghost" style="width:100%; margin-top:20px;" onclick="logoutToSchoolSelect()"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</button>
+    </section>
+
+</div>
+
+<script>
+// ============ إعدادات السحابة ============
+const firebaseConfig = { databaseURL: "https://kian-c4e30-default-rtdb.firebaseio.com/" };
+firebase.initializeApp(firebaseConfig);
+const database = firebase.database();
+
+const DAYS = ["السبت", "الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس"];
+const DEFAULT_TEMPLATE = { classes: [], suggestions: [], subjects: [], version: "10.0" };
+
+let db = JSON.parse(JSON.stringify(DEFAULT_TEMPLATE));
+let savedCodes = JSON.parse(localStorage.getItem('savedCodes')) || [];
+let allSchoolsCache = {};
+let cur = {
+    cIdx: -1, month: '', week: '', day: '', lesson: '',
+    isParent: false, stCode: '', schoolCode: '', teacherCode: '',
+    isManager: false, teacherPermissions: null, loginType: ''
+};
+
+// ============ دوال Firebase ============
+function getSchoolPath(sc) { return 'schools/' + sc; }
+function getSchoolDataPath(sc) { return 'schools/' + sc + '/data'; }
+function getSchoolInfoPath(sc) { return 'schools/' + sc + '/info'; }
+function getSchoolTeachersPath(sc) { return 'schools/' + sc + '/teachers'; }
+
+function loadSchoolData(sc) {
+    return database.ref(getSchoolDataPath(sc)).once('value').then(s => {
+        const d = s.val();
+        if (d) {
+            db = d;
+            if (!db.classes) db.classes = [];
+            if (!db.suggestions) db.suggestions = [];
+            if (!db.subjects) db.subjects = [];
+            if (!db.version) db.version = "10.0";
+            db.classes.forEach(cls => {
+                if (!cls.students) cls.students = [];
+                cls.students.forEach(st => { if (!st.parentPhone) st.parentPhone = ''; if (!st.address) st.address = ''; });
+                if (!cls.months) cls.months = [];
+                if (!cls.logs) cls.logs = {};
+                if (!cls.timetable) cls.timetable = {};
+            });
+            localStorage.setItem('eduProDB_' + sc, JSON.stringify(db));
+            return true;
+        }
+        const localSchools = JSON.parse(localStorage.getItem('localSchools') || '{}');
+        if (localSchools[sc]) { db = localSchools[sc].data || DEFAULT_TEMPLATE; localStorage.setItem('eduProDB_' + sc, JSON.stringify(db)); return true; }
+        return false;
+    }).catch(() => {
+        const localSchools = JSON.parse(localStorage.getItem('localSchools') || '{}');
+        if (localSchools[sc]) { db = localSchools[sc].data || DEFAULT_TEMPLATE; localStorage.setItem('eduProDB_' + sc, JSON.stringify(db)); return true; }
+        return false;
+    });
+}
+
+function loadSchoolInfo(sc) {
+    return database.ref(getSchoolInfoPath(sc)).once('value').then(s => {
+        const info = s.val();
+        if (info) { allSchoolsCache[sc] = info; return info; }
+        const localSchools = JSON.parse(localStorage.getItem('localSchools') || '{}');
+        if (localSchools[sc]) { allSchoolsCache[sc] = localSchools[sc].info; return localSchools[sc].info; }
+        return null;
+    }).catch(() => {
+        const localSchools = JSON.parse(localStorage.getItem('localSchools') || '{}');
+        if (localSchools[sc]) { allSchoolsCache[sc] = localSchools[sc].info; return localSchools[sc].info; }
+        return null;
+    });
+}
+
+function loadSchoolTeachers(sc) {
+    return database.ref(getSchoolTeachersPath(sc)).once('value').then(s => s.val() || []).catch(() => []);
+}
+
+function save() {
+    if (!cur.schoolCode) return;
+    if (!db.subjects) db.subjects = [];
+    localStorage.setItem('eduProDB_' + cur.schoolCode, JSON.stringify(db));
+    database.ref(getSchoolDataPath(cur.schoolCode)).set(db).catch(err => console.warn('⚠️ حفظ محلي:', err.message));
+}
+
+function saveTeachers(teachers) {
+    if (!cur.schoolCode) return;
+    database.ref(getSchoolTeachersPath(cur.schoolCode)).set(teachers).catch(err => console.warn('⚠️ حفظ معلمين محلي:', err.message));
+}
+
+function listenToSchoolChanges() {
+    if (!cur.schoolCode) return;
+    database.ref(getSchoolDataPath(cur.schoolCode)).on('value', (s) => {
+        const d = s.val();
+        if (d && d.classes) {
+            db = d;
+            if (!db.subjects) db.subjects = [];
+            db.classes.forEach(cls => {
+                if (!cls.students) cls.students = [];
+                cls.students.forEach(st => { if (!st.parentPhone) st.parentPhone = ''; if (!st.address) st.address = ''; });
+                if (!cls.months) cls.months = [];
+                if (!cls.logs) cls.logs = {};
+                if (!cls.timetable) cls.timetable = {};
+            });
+            localStorage.setItem('eduProDB_' + cur.schoolCode, JSON.stringify(db));
+            refreshCurrentUI();
+        }
+    });
+}
+
+function refreshCurrentUI() {
+    if (cur.isManager && !document.getElementById('scManagerDashboard').classList.contains('hidden')) { }
+    else if (cur.isParent && !document.getElementById('scParentDash').classList.contains('hidden')) { checkPendingP(); updateStudentDropdown(); }
+    else if (!cur.isParent && !cur.isManager && !document.getElementById('scTeacherHome').classList.contains('hidden')) { renderClasses(); loadSuggestions(); }
+}
+
+// ============ التنقل ============
+function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+    const target = document.getElementById(id);
+    if (target) {
+        target.classList.remove('hidden');
+        if (id === 'scSchoolSelect') {
+            const lastCode = localStorage.getItem('lastSchoolCode');
+            if (lastCode) { document.getElementById('schoolCodeInput').value = lastCode; checkSchoolExists(); }
+        }
+        window.scrollTo(0, 0);
+    }
+}
+
+function logoutToSchoolSelect() {
+    if (cur.schoolCode) database.ref(getSchoolDataPath(cur.schoolCode)).off('value');
+    cur.schoolCode = ''; cur.teacherCode = ''; cur.isManager = false; cur.isParent = false;
+    cur.teacherPermissions = null; cur.loginType = '';
+    db = JSON.parse(JSON.stringify(DEFAULT_TEMPLATE));
+    document.getElementById('schoolCodeInput').value = '';
+    document.getElementById('schoolPreview').classList.add('hidden');
+    document.getElementById('schoolNotFound').classList.add('hidden');
+    document.getElementById('btnDoLogin').disabled = true;
+    resetLoginFields();
+    showScreen('scSchoolSelect');
+}
+
+// ============ تسجيل مدرسة جديدة ============
+function adminRegisterSchool() {
+    const pass = prompt("🔐 كلمة مرور المشرف:");
+    if (pass === '00998800') showScreen('scRegisterSchool');
+    else if (pass !== null) alert("❌ غير مصرح لك!");
+}
+
+function registerSchool() {
+    const name = document.getElementById('regSchoolName').value.trim();
+    const address = document.getElementById('regSchoolAddr').value.trim();
+    const code = document.getElementById('regSchoolCode').value.trim();
+    const managerPass = document.getElementById('regManagerPass').value.trim() || '009988';
+    if (!name || !code) return alert("❌ اسم المدرسة والكود مطلوبان");
+    if (code.length < 4) return alert("❌ الكود 4 أحرف على الأقل");
+    const codeClean = code.replace(/[.#$/\[\]]/g, '_');
+    const btn = document.querySelector('#scRegisterSchool .btn-success');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جارٍ التسجيل...';
+
+    database.ref(getSchoolInfoPath(codeClean)).once('value').then(s => {
+        if (s.val()) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-check-circle"></i> تسجيل المدرسة'; return alert("❌ الكود مستخدم!"); }
+        const schoolInfo = { name, address, code: codeClean, managerPass };
+        const schoolData = { classes: [], suggestions: [], subjects: ['اللغة العربية', 'الرياضيات', 'العلوم', 'الدراسات الإسلامية', 'اللغة الإنجليزية', 'الدراسات الاجتماعية', 'التربية الفنية', 'التربية البدنية'], version: "10.0" };
+        const updates = {};
+        updates[getSchoolInfoPath(codeClean)] = schoolInfo;
+        updates[getSchoolDataPath(codeClean)] = schoolData;
+        updates[getSchoolTeachersPath(codeClean)] = [];
+
+        database.ref().update(updates).then(() => {
+            alert("✅ تم تسجيل المدرسة بنجاح!\n🔑 كود المدرسة: " + codeClean + "\n🔐 كلمة مرور المدير: " + managerPass);
+            saveSchoolLocally(codeClean, schoolInfo, schoolData);
+            clearRegistrationForm();
+            showScreen('scSchoolSelect');
+            document.getElementById('schoolCodeInput').value = codeClean;
+            checkSchoolExists();
+        }).catch(err => {
+            saveSchoolLocally(codeClean, schoolInfo, schoolData);
+            alert("⚠️ تعذر الاتصال بالسحابة. تم حفظ المدرسة محلياً.\n" + err.message);
+            clearRegistrationForm();
+            showScreen('scSchoolSelect');
+            document.getElementById('schoolCodeInput').value = codeClean;
+            checkSchoolExists();
+        }).finally(() => { btn.disabled = false; btn.innerHTML = '<i class="fas fa-check-circle"></i> تسجيل المدرسة'; });
+    }).catch(err => { btn.disabled = false; btn.innerHTML = '<i class="fas fa-check-circle"></i> تسجيل المدرسة'; alert("❌ فشل الاتصال: " + err.message); });
+}
+
+function saveSchoolLocally(code, info, data) {
+    const localSchools = JSON.parse(localStorage.getItem('localSchools') || '{}');
+    localSchools[code] = { info, data };
+    localStorage.setItem('localSchools', JSON.stringify(localSchools));
+    allSchoolsCache[code] = info;
+}
+
+function clearRegistrationForm() {
+    document.getElementById('regSchoolName').value = '';
+    document.getElementById('regSchoolAddr').value = '';
+    document.getElementById('regSchoolCode').value = '';
+    document.getElementById('regManagerPass').value = '';
+}
+
+// ============ التحقق من المدرسة ============
+function checkSchoolExists() {
+    const code = document.getElementById('schoolCodeInput').value.trim();
+    const preview = document.getElementById('schoolPreview');
+    const notFound = document.getElementById('schoolNotFound');
+    const btnLogin = document.getElementById('btnDoLogin');
+    preview.classList.add('hidden'); notFound.classList.add('hidden'); btnLogin.disabled = true;
+    if (code.length < 2) return;
+    const codeClean = code.replace(/[.#$/\[\]]/g, '_');
+    loadSchoolInfo(codeClean).then(info => {
+        if (info) {
+            preview.innerHTML = `✅ <strong>${info.name}</strong> | 📍 ${info.address || ''} | 🏫 ${info.code}`;
+            preview.classList.remove('hidden');
+            allSchoolsCache[codeClean] = info;
+            btnLogin.disabled = false;
+            cur.schoolCode = codeClean;
+            localStorage.setItem('lastSchoolCode', codeClean);
+        } else {
+            notFound.innerHTML = '❌ لم يتم العثور على مدرسة. <a href="#" onclick="showScreen(\'scRegisterSchool\'); return false;" style="color:var(--primary);">تسجيل جديدة؟</a>';
+            notFound.classList.remove('hidden');
+        }
+    });
+}
+
+// ============ أنواع الدخول ============
+function setLoginType(type) {
+    cur.loginType = type;
+    document.getElementById('btnLoginTeacher').className = type === 'teacher' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+    document.getElementById('btnLoginParent').className = type === 'parent' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+    document.getElementById('btnLoginManager').className = type === 'manager' ? 'btn btn-warning btn-sm' : 'btn btn-outline btn-sm';
+    document.getElementById('loginFieldsTeacher').classList.add('hidden');
+    document.getElementById('loginFieldsParent').classList.add('hidden');
+    document.getElementById('loginFieldsManager').classList.add('hidden');
+    if (type === 'teacher') document.getElementById('loginFieldsTeacher').classList.remove('hidden');
+    if (type === 'parent') { document.getElementById('loginFieldsParent').classList.remove('hidden'); updateSavedCodesGrid(); }
+    if (type === 'manager') document.getElementById('loginFieldsManager').classList.remove('hidden');
+    document.getElementById('btnDoLogin').disabled = !cur.schoolCode;
+}
+
+function resetLoginFields() {
+    document.getElementById('loginFieldsTeacher').classList.add('hidden');
+    document.getElementById('loginFieldsParent').classList.add('hidden');
+    document.getElementById('loginFieldsManager').classList.add('hidden');
+    document.getElementById('btnLoginTeacher').className = 'btn btn-outline btn-sm';
+    document.getElementById('btnLoginParent').className = 'btn btn-outline btn-sm';
+    document.getElementById('btnLoginManager').className = 'btn btn-outline btn-sm';
+    cur.loginType = '';
+}
+
+function updateSavedCodesGrid() {
+    const grid = document.getElementById('savedCodesGrid');
+    savedCodes = JSON.parse(localStorage.getItem('savedCodes')) || [];
+    const relevantCodes = savedCodes.filter(c => db.classes.some(cls => (cls.students || []).some(s => s.code === c)));
+    if (relevantCodes.length === 0) grid.innerHTML = '<small style="color:var(--secondary);">لا توجد أكواد محفوظة</small>';
+    else grid.innerHTML = relevantCodes.map(c => `<div class="nav-card" style="padding:10px; font-size:0.8rem;" onclick="document.getElementById('parentCodeInput').value='${c}';doLogin();">🔑 ${c}</div>`).join('');
+}
+
+function doLogin() {
+    if (!cur.schoolCode || !cur.loginType) return alert("❌ اختر المدرسة ونوع الدخول");
+    if (cur.loginType === 'teacher') loginAsTeacher(cur.schoolCode);
+    else if (cur.loginType === 'parent') loginAsParent(cur.schoolCode);
+    else if (cur.loginType === 'manager') loginAsManager(cur.schoolCode);
+}
+
+function loginAsTeacher(sc) {
+    const tCode = document.getElementById('teacherCodeInput').value.trim();
+    const tPass = document.getElementById('teacherPassInput').value.trim();
+    if (!tCode || !tPass) return alert("❌ أدخل كود المعلم وكلمة المرور");
+    loadSchoolData(sc).then(() => {
+        loadSchoolTeachers(sc).then(teachers => {
+            const teacher = teachers.find(t => t.code === tCode);
+            if (!teacher) return alert("❌ كود المعلم غير موجود!");
+            if (teacher.password !== tPass) return alert("❌ كلمة المرور غير صحيحة!");
+            cur.isParent = false; cur.isManager = false; cur.teacherCode = tCode;
+            cur.teacherPermissions = teacher.permissions || getDefaultPermissions();
+            cur.schoolCode = sc;
+            document.getElementById('teacherSchoolName').innerText = allSchoolsCache[sc]?.name || sc;
+            listenToSchoolChanges();
+            showScreen('scTeacherHome');
+            applyTeacherPermissions();
+            renderClasses();
+            loadSuggestions();
+        });
+    });
+}
+
+function loginAsParent(sc) {
+    const stCode = document.getElementById('parentCodeInput').value.trim();
+    if (!stCode) return alert("❌ أدخل كود الطالب");
+    loadSchoolData(sc).then(() => {
+        let found = false;
+        db.classes.forEach((cls, i) => {
+            const s = (cls.students || []).find(x => x.code === stCode);
+            if (s) {
+                found = true; cur.cIdx = i; cur.stCode = stCode; cur.isParent = true; cur.isManager = false; cur.schoolCode = sc; cur.teacherPermissions = null;
+                if (!savedCodes.includes(stCode)) { savedCodes.push(stCode); localStorage.setItem('savedCodes', JSON.stringify(savedCodes)); }
+                document.getElementById('pStudentName').innerHTML = `<i class="fas fa-user-graduate"></i> ${s.name}`;
+                document.getElementById('pClassName').innerHTML = `📚 ${cls.name}`;
+                document.getElementById('pSchoolNameLabel').innerText = `🏫 ${allSchoolsCache[sc]?.name || sc}`;
+                listenToSchoolChanges();
+                showScreen('scParentDash');
+                updateStudentDropdown();
+                checkPendingP();
+                document.getElementById('pContentGrid').classList.remove('hidden');
+                document.getElementById('pTimeline').classList.add('hidden');
+                document.getElementById('pSubNav').classList.add('hidden');
+                document.getElementById('pMainMenu').classList.remove('hidden');
+                document.getElementById('pNavTitle').innerText = 'استعراض البيانات';
+                document.getElementById('pContentGrid').innerHTML = '';
+            }
+        });
+        if (!found) alert("❌ الكود غير موجود!");
+    });
+}
+
+function loginAsManager(sc) {
+    const pass = document.getElementById('managerPassInput').value.trim();
+    if (!pass) return alert("❌ أدخل كلمة المرور");
+    loadSchoolInfo(sc).then(info => {
+        if (!info) return alert("❌ المدرسة غير موجودة");
+        if (info.managerPass !== pass) return alert("❌ كلمة مرور غير صحيحة!");
+        cur.isParent = false; cur.isManager = true; cur.schoolCode = sc; cur.teacherPermissions = null;
+        loadSchoolData(sc).then(() => {
+            document.getElementById('managerSchoolName').innerText = `🏫 ${info.name} | 📍 ${info.address || ''}`;
+            listenToSchoolChanges();
+            showScreen('scManagerDashboard');
+            document.getElementById('managerContent').innerHTML = '<div class="card" style="text-align:center;color:var(--secondary);">اختر إحدى الخيارات أعلاه</div>';
+        });
+    });
+}
+
+function getDefaultPermissions() {
+    return { addMonths: true, addStudents: true, editTimetable: true, recordAttendance: true, viewReports: true, addClasses: true, classAccess: 'all', allowedSubjects: 'all' };
+}
+
+function changeManagerPassword() {
+    const oldPass = prompt("🔐 كلمة المرور الحالية:");
+    if (!oldPass) return;
+    loadSchoolInfo(cur.schoolCode).then(info => {
+        if (!info || info.managerPass !== oldPass) return alert("❌ كلمة المرور الحالية غير صحيحة!");
+        const newPass = prompt("✨ كلمة المرور الجديدة (4 أحرف على الأقل):");
+        if (!newPass || newPass.length < 4) return alert("❌ 4 أحرف على الأقل!");
+        const confirmPass = prompt("🔁 تأكيد كلمة المرور:");
+        if (newPass !== confirmPass) return alert("❌ غير متطابقتين!");
+        const updatedInfo = { ...info, managerPass: newPass };
+        database.ref(getSchoolInfoPath(cur.schoolCode)).set(updatedInfo).then(() => {
+            allSchoolsCache[cur.schoolCode] = updatedInfo;
+            alert("✅ تم تغيير كلمة المرور!");
+        }).catch(() => {
+            const localSchools = JSON.parse(localStorage.getItem('localSchools') || '{}');
+            if (localSchools[cur.schoolCode]) { localSchools[cur.schoolCode].info = updatedInfo; localStorage.setItem('localSchools', JSON.stringify(localSchools)); }
+            allSchoolsCache[cur.schoolCode] = updatedInfo;
+            alert("⚠️ تم التغيير محلياً فقط.");
+        });
+    });
+}
+
+// ============ صلاحيات المعلم ============
+function applyTeacherPermissions() {
+    const perm = cur.teacherPermissions || getDefaultPermissions();
+    
+    // إخفاء/إظهار زر إضافة فصل
+    document.getElementById('btnAddClassT').style.display = perm.addClasses ? '' : 'none';
+    
+    // إخفاء/إظهار جميع أزرار الصلاحيات
+    const allButtons = document.querySelectorAll('#scTeacherHome button');
+    allButtons.forEach(btn => {
+        if (btn.innerHTML.includes('التقارير') || btn.innerHTML.includes('file-excel')) {
+            btn.style.display = perm.viewReports ? '' : 'none';
+        }
+    });
+}
+
+function applyClassPermissions() {
+    const perm = cur.teacherPermissions || getDefaultPermissions();
+    document.getElementById('btnAddMonthT').style.display = perm.addMonths ? '' : 'none';
+    document.getElementById('btnStudentsT').style.display = perm.addStudents ? '' : 'none';
+    document.getElementById('btnTimetableT').style.display = perm.editTimetable ? '' : 'none';
+    document.getElementById('btnGoTodayT').style.display = perm.recordAttendance ? '' : 'none';
+}
+
+function hasAccessToClass(i) {
+    const perm = cur.teacherPermissions || getDefaultPermissions();
+    if (perm.classAccess === 'all') return true;
+    if (Array.isArray(perm.classAccess)) return perm.classAccess.includes(i);
+    return true;
+}
+
+// ============ لوحة المدير ============
+function showManagerTeachers() {
+    loadSchoolTeachers(cur.schoolCode).then(teachers => {
+        let html = `<div class="card"><h3><i class="fas fa-chalkboard-teacher"></i> إدارة المعلمين</h3><button class="btn btn-success btn-sm" style="margin:10px 0;" onclick="showAddTeacherForm()"><i class="fas fa-plus"></i> إضافة معلم</button><div id="addTeacherForm" class="hidden card" style="background:#f8fafc;"></div><div class="table-res"><table><thead><tr><th>الاسم</th><th>الكود</th><th>المواد</th><th>الصلاحيات</th><th>إجراءات</th></tr></thead><tbody>`;
+        teachers.forEach((t, i) => {
+            const subj = t.permissions?.allowedSubjects === 'all' ? '📚 الكل' : (Array.isArray(t.permissions?.allowedSubjects) ? t.permissions.allowedSubjects.join(' | ') : '📚 الكل');
+            html += `<tr><td>${t.name}</td><td><code>${t.code}</code></td><td><small>${subj}</small></td><td><small>${t.permissions?.addMonths?'✅':'❌'} أشهر | ${t.permissions?.addStudents?'✅':'❌'} طلاب | ${t.permissions?.editTimetable?'✅':'❌'} جدول | ${t.permissions?.recordAttendance?'✅':'❌'} رصد | ${t.permissions?.classAccess==='all'?'📚 الكل':'📗 محدد'}</small></td><td><button class="btn btn-outline btn-sm" onclick="editTeacher(${i})"><i class="fas fa-edit"></i></button> <button class="btn btn-danger btn-sm" onclick="deleteTeacher(${i})"><i class="fas fa-trash"></i></button></td></tr>`;
+        });
+        html += '</tbody></table></div></div>';
+        document.getElementById('managerContent').innerHTML = html;
+        window._managerTeachers = teachers;
+    });
+}
+
+function showAddTeacherForm(editIndex = -1) {
+    const teachers = window._managerTeachers || [];
+    const teacher = editIndex >= 0 ? teachers[editIndex] : null;
+    const form = document.getElementById('addTeacherForm');
+    form.classList.remove('hidden');
+    if (!db.subjects || db.subjects.length === 0) db.subjects = ['اللغة العربية', 'الرياضيات', 'العلوم'];
+    const cls = db.classes || [];
+    const classOptions = cls.map((c, i) => `<option value="${i}" ${teacher && Array.isArray(teacher.permissions?.classAccess) && teacher.permissions.classAccess.includes(i) ? 'selected' : ''}>${c.name || 'فصل '+(i+1)}</option>`).join('');
+
+    form.innerHTML = `
+    <h4>${editIndex >= 0 ? 'تعديل معلم' : 'إضافة معلم جديد'}</h4>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div><label>اسم المعلم *</label><input type="text" id="tName" value="${teacher?.name || ''}"></div>
+        <div><label>كود المعلم *</label><input type="text" id="tCode" value="${teacher?.code || ''}" ${editIndex>=0?'readonly':''}></div>
+        <div><label>كلمة المرور *</label><input type="text" id="tPass" value="${teacher?.password || ''}"></div>
+    </div>
+    <h5 style="margin:15px 0 8px;">🎯 المواد المسموح بتدريسها:</h5>
+    <div style="margin:10px 0;">
+        <label style="cursor:pointer;"><input type="checkbox" id="permAllSubjects" ${!teacher || teacher.permissions?.allowedSubjects === 'all' ? 'checked' : ''} onchange="toggleSubjectSelection()"> <strong>جميع المواد</strong></label>
+    </div>
+    <div id="subjectsList" style="display:flex; flex-wrap:wrap; gap:5px; margin:10px 0; ${!teacher || teacher.permissions?.allowedSubjects === 'all' ? 'opacity:0.5; pointer-events:none;' : ''}">
+        ${db.subjects.map(subject => `<label style="display:flex; align-items:center; gap:3px; background:#f1f5f9; padding:5px 10px; border-radius:20px; font-size:0.85rem; cursor:pointer;"><input type="checkbox" class="subject-check" value="${subject}" ${teacher && Array.isArray(teacher.permissions?.allowedSubjects) && teacher.permissions.allowedSubjects.includes(subject) ? 'checked' : ''}> ${subject}</label>`).join('')}
+    </div>
+    <h5 style="margin:15px 0 8px;">الصلاحيات الأساسية:</h5>
+    <div class="permission-grid">
+        <div class="perm-item"><input type="checkbox" id="permAddMonths" ${teacher?.permissions?.addMonths !== false ? 'checked' : ''}> <span>إضافة أشهر</span></div>
+        <div class="perm-item"><input type="checkbox" id="permAddStudents" ${teacher?.permissions?.addStudents !== false ? 'checked' : ''}> <span>إضافة طلاب</span></div>
+        <div class="perm-item"><input type="checkbox" id="permEditTimetable" ${teacher?.permissions?.editTimetable !== false ? 'checked' : ''}> <span>تعديل الجدول</span></div>
+        <div class="perm-item"><input type="checkbox" id="permRecordAttendance" ${teacher?.permissions?.recordAttendance !== false ? 'checked' : ''}> <span>رصد الحصص</span></div>
+        <div class="perm-item"><input type="checkbox" id="permViewReports" ${teacher?.permissions?.viewReports !== false ? 'checked' : ''}> <span>عرض التقارير</span></div>
+        <div class="perm-item"><input type="checkbox" id="permAddClasses" ${teacher?.permissions?.addClasses !== false ? 'checked' : ''}> <span>إضافة فصول</span></div>
+    </div>
+    <label style="margin-top:10px;">الوصول للفصول:</label>
+    <select id="permClassAccess" style="width:100%;" onchange="document.getElementById('specificClasses').classList.toggle('hidden', this.value !== 'specific')">
+        <option value="all" ${teacher?.permissions?.classAccess === 'all' ? 'selected' : ''}>جميع الفصول</option>
+        <option value="specific" ${teacher && Array.isArray(teacher.permissions?.classAccess) ? 'selected' : ''}>فصول محددة</option>
+    </select>
+    <div id="specificClasses" class="${teacher && Array.isArray(teacher.permissions?.classAccess) ? '' : 'hidden'}" style="margin-top:8px;">
+        <select id="classSelect" multiple style="height:120px;">${classOptions}</select>
+        <small>اضغط Ctrl للاختيار المتعدد</small>
+    </div>
+    <button class="btn btn-success" style="width:100%; margin-top:12px;" onclick="saveTeacher(${editIndex})"><i class="fas fa-save"></i> حفظ</button>
+    <button class="btn btn-ghost" style="width:100%; margin-top:5px;" onclick="document.getElementById('addTeacherForm').classList.add('hidden')">إلغاء</button>`;
+}
+
+function toggleSubjectSelection() {
+    const allCheck = document.getElementById('permAllSubjects');
+    const list = document.getElementById('subjectsList');
+    if (list) { list.style.opacity = allCheck.checked ? '0.5' : '1'; list.style.pointerEvents = allCheck.checked ? 'none' : 'auto'; }
+}
+
+function saveTeacher(editIndex) {
+    const name = document.getElementById('tName').value.trim();
+    const code = document.getElementById('tCode').value.trim();
+    const pass = document.getElementById('tPass').value.trim();
+    if (!name || !code || !pass) return alert("❌ جميع الحقول مطلوبة");
+    const allSubjects = document.getElementById('permAllSubjects').checked;
+    let allowedSubjects = 'all';
+    if (!allSubjects) allowedSubjects = Array.from(document.querySelectorAll('.subject-check:checked')).map(cb => cb.value);
+    const permissions = {
+        addMonths: document.getElementById('permAddMonths').checked,
+        addStudents: document.getElementById('permAddStudents').checked,
+        editTimetable: document.getElementById('permEditTimetable').checked,
+        recordAttendance: document.getElementById('permRecordAttendance').checked,
+        viewReports: document.getElementById('permViewReports').checked,
+        addClasses: document.getElementById('permAddClasses').checked,
+        classAccess: document.getElementById('permClassAccess').value,
+        allowedSubjects: allowedSubjects
+    };
+    if (permissions.classAccess === 'specific') {
+        const sel = document.getElementById('classSelect');
+        permissions.classAccess = Array.from(sel.selectedOptions).map(o => parseInt(o.value));
+        if (permissions.classAccess.length === 0) return alert("❌ اختر فصلاً واحداً على الأقل");
+    }
+    loadSchoolTeachers(cur.schoolCode).then(teachers => {
+        if (editIndex >= 0) teachers[editIndex] = { ...teachers[editIndex], name, code, password: pass, permissions };
+        else {
+            if (teachers.find(t => t.code === code)) return alert("❌ الكود موجود مسبقاً!");
+            teachers.push({ name, code, password: pass, permissions });
+        }
+        saveTeachers(teachers);
+        window._managerTeachers = teachers;
+        document.getElementById('addTeacherForm').classList.add('hidden');
+        alert("✅ تم حفظ المعلم!");
+        showManagerTeachers();
+    });
+}
+
+function editTeacher(index) { showAddTeacherForm(index); }
+
+function deleteTeacher(index) {
+    if (!confirm("متأكد من حذف هذا المعلم؟")) return;
+    loadSchoolTeachers(cur.schoolCode).then(teachers => {
+        teachers.splice(index, 1);
+        saveTeachers(teachers);
+        window._managerTeachers = teachers;
+        alert("✅ تم حذف المعلم!");
+        showManagerTeachers();
+    });
+}
+
+function showManagerClasses() {
+    const cls = db.classes || [];
+    let html = `<div class="card"><h3><i class="fas fa-university"></i> إدارة الفصول (${cls.length})</h3><button class="btn btn-success btn-sm" style="margin:10px 0;" onclick="addClass()"><i class="fas fa-plus"></i> إضافة فصل</button></div>`;
+    cls.forEach((c, i) => { html += `<div class="card" style="margin-bottom:10px;"><strong>📚 ${c.name || 'فصل '+(i+1)}</strong> | ${(c.students||[]).length} طالب | ${(c.months||[]).length} أشهر <button class="btn btn-danger btn-sm" style="float:left;" onclick="deleteClassManager(${i})"><i class="fas fa-trash"></i></button></div>`; });
+    document.getElementById('managerContent').innerHTML = html;
+}
+
+function deleteClassManager(index) {
+    if (!confirm("متأكد من حذف هذا الفصل؟")) return;
+    db.classes.splice(index, 1);
+    save();
+    alert("✅ تم الحذف!");
+    showManagerClasses();
+}
+
+// ============ إدارة المواد ============
+function showManagerSubjects() {
+    if (!db.subjects || db.subjects.length === 0) db.subjects = ['اللغة العربية', 'الرياضيات', 'العلوم'];
+    let html = `<div class="card"><h3><i class="fas fa-book"></i> إدارة المواد الدراسية</h3><div style="display:flex; gap:10px; margin:15px 0;"><input type="text" id="newSubject" placeholder="اسم المادة الجديدة" style="flex:1;"><button class="btn btn-success btn-sm" onclick="addSubject()"><i class="fas fa-plus"></i> إضافة</button></div><div class="grid-menu" style="margin-top:15px;">`;
+    db.subjects.forEach((subject, i) => { html += `<div class="nav-card" style="display:flex; justify-content:space-between; align-items:center;"><span>📖 ${subject}</span><button class="btn btn-danger btn-sm" onclick="deleteSubject(${i})" style="padding:5px 8px;"><i class="fas fa-times"></i></button></div>`; });
+    html += '</div></div>';
+    document.getElementById('managerContent').innerHTML = html;
+}
+
+function addSubject() {
+    const subject = document.getElementById('newSubject').value.trim();
+    if (!subject) return alert("❌ أدخل اسم المادة");
+    if (!db.subjects) db.subjects = [];
+    if (db.subjects.includes(subject)) return alert("⚠️ موجودة مسبقاً!");
+    db.subjects.push(subject);
+    save();
+    showManagerSubjects();
+}
+
+function deleteSubject(index) {
+    if (!confirm("متأكد من حذف هذه المادة؟")) return;
+    db.subjects.splice(index, 1);
+    save();
+    showManagerSubjects();
+}
+
+// ============ المعلم: الفصول ============
+function renderClasses() {
+    const container = document.getElementById('classList');
+    if (!container) return;
+    if (!db.classes || db.classes.length === 0) { container.innerHTML = '<div class="card" style="text-align:center;color:var(--secondary);">لا توجد فصول بعد.</div>'; return; }
+    container.innerHTML = db.classes.map((c, i) => {
+        const accessible = hasAccessToClass(i);
+        return `<div class="menu-item" onclick="${accessible ? 'openClass('+i+')' : 'alert(\'⛔ غير مصرح\')'}" style="${accessible ? '' : 'opacity:0.5; pointer-events:none;'}"><i class="fas fa-university"></i><strong>${c.name || 'فصل '+(i+1)}</strong><small>${(c.students||[]).length} طالب | ${(c.months||[]).length} أشهر</small>${!accessible ? '<span class="badge badge-danger">مقيد</span>' : ''}</div>`;
+    }).join('');
+}
+
+function openClass(i) {
+    if (!hasAccessToClass(i)) return alert('⛔ غير مصرح');
+    cur.cIdx = i;
+    document.getElementById('tBreadcrumb').innerHTML = `<span>الفصول</span> <i class="fas fa-chevron-left"></i> <b>${db.classes[i].name}</b>`;
+    applyClassPermissions();
+    renderMonthsT();
+    showScreen('scClassDetails');
+}
+
+function toggleTNav(show, title, backFn) {
+    document.getElementById('tMenuTitle').innerText = title;
+    document.getElementById('tNavBack').classList.toggle('hidden', !show);
+    if (backFn) document.getElementById('tBackBtn').onclick = backFn;
+}
+
+function renderMonthsT() {
+    const cls = db.classes[cur.cIdx];
+    const months = cls?.months || [];
+    document.getElementById('tContentGrid').innerHTML = months.length === 0 ? '<div class="card" style="text-align:center;color:var(--secondary);grid-column:1/-1;">لا توجد أشهر.</div>' : months.map(m => `<div class="nav-card" onclick="openWeeksT('${m}')"><i class="fas fa-calendar-alt"></i> ${m}</div>`).join('');
+    toggleTNav(false, "اختر الشهر");
+}
+
+function openWeeksT(m) { cur.month = m;
+    document.getElementById('tContentGrid').innerHTML = [1, 2, 3, 4].map(w => `<div class="nav-card" onclick="openDaysT(${w})">📅 الأسبوع ${w}</div>`).join('');
+    toggleTNav(true, m, renderMonthsT); }
+
+function openDaysT(w) { cur.week = w;
+    document.getElementById('tContentGrid').innerHTML = DAYS.map(d => `<div class="nav-card" onclick="openLessonsT('${d}')">📆 ${d}</div>`).join('');
+    toggleTNav(true, `الأسبوع ${w}`, () => openWeeksT(cur.month)); }
+
+function openLessonsT(d) {
+    cur.day = d;
+    const cls = db.classes[cur.cIdx];
+    const timetable = cls?.timetable || {};
+    const lessons = (timetable[d] || '').split(',').map(l => l.trim()).filter(l => l);
+    const perm = cur.teacherPermissions || getDefaultPermissions();
+    const allowedSubjects = perm.allowedSubjects;
+    
+    // تصفية المواد حسب صلاحية المعلم
+    let filteredLessons = lessons;
+    if (allowedSubjects !== 'all' && Array.isArray(allowedSubjects)) {
+        filteredLessons = lessons.filter(l => allowedSubjects.includes(l));
+    }
+    
+    document.getElementById('tContentGrid').innerHTML = filteredLessons.length === 0 ? '<div class="card" style="text-align:center;color:var(--secondary);grid-column:1/-1;">لا توجد حصص مسجلة (أو غير مصرح لك بها).</div>' : filteredLessons.map(l => `<div class="nav-card" style="background:#d1fae5; border-color:#10b981" onclick="${perm.recordAttendance !== false ? "startLesson('"+l+"')" : "alert('⛔ غير مصرح')"}">📖 ${l}</div>`).join('');
+    toggleTNav(true, d, () => openDaysT(cur.week));
+}
+
+// ============ الواجبات ============
+function getPrevHw(lesson, code) {
+    const cls = db.classes[cur.cIdx];
+    if (!cls || !cls.logs) return { exists: false, task: '', solved: false, key: '', time: '' };
+    let logs = [];
+    for (let k in cls.logs) { if (k.endsWith('-' + lesson)) logs.push({ k, ...cls.logs[k] }); }
+    logs.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    if (logs.length > 0) {
+        const last = logs[0];
+        const sData = (last.data || []).find(d => d.code === code);
+        return { exists: !!last.task, task: last.task || '', solved: sData ? !!sData.hs : false, key: last.k || '', time: last.time || '' };
+    }
+    return { exists: false, task: '', solved: false, key: '', time: '' };
+}
+
+function startLesson(l) {
+    const perm = cur.teacherPermissions || getDefaultPermissions();
+    if (!perm.recordAttendance) return alert('⛔ غير مصرح');
+    cur.lesson = l;
+    const cls = db.classes[cur.cIdx];
+    document.getElementById('bcEntry').innerHTML = `<h3><i class="fas fa-edit"></i> رصد حصة: ${l} | ${cur.day} | ${cur.month} - أسبوع ${cur.week}</h3>`;
+    document.getElementById('taskInput').value = '';
+    const prevTasks = [];
+    (cls.students || []).forEach(s => { const hw = getPrevHw(l, s.code); if (hw.exists) prevTasks.push(hw); });
+    document.getElementById('prevHwInfo').innerHTML = prevTasks.length > 0 ? `📋 <b>آخر واجب:</b> "${prevTasks[0].task}" <br><small>🗓️ ${prevTasks[0].time}</small>` : 'ℹ️ لا يوجد واجب سابق.';
+    document.getElementById('entryBody').innerHTML = (cls.students || []).map(s => {
+        const hw = getPrevHw(l, s.code);
+        return `<tr data-code="${s.code}"><td><strong>${s.name}</strong></td><td><input type="checkbox" checked class="att"></td><td>${hw.exists ? `<input type="checkbox" class="hws" ${hw.solved ? 'checked' : ''}> <small style="color:${hw.solved?'var(--success)':'var(--danger)'}">(${hw.task})</small>` : '<span style="color:#ccc;">لا يوجد</span><input type="checkbox" class="hws hidden">'}</td><td><select class="par"><option>ممتاز</option><option>جيد</option><option>ضعيف</option></select></td><td><select class="beh"><option>متفاعل</option><option>هادئ</option><option>مشاغب</option></select></td><td><input type="text" class="not" placeholder="ملاحظة..."></td></tr>`;
+    }).join('');
+    showScreen('scEntry');
+}
+
+function saveEntry() {
+    if (!cur.lesson) return alert("❌ لا توجد حصة");
+    const key = `${cur.month}-${cur.week}-${cur.day}-${cur.lesson}`;
+    const taskVal = document.getElementById('taskInput').value.trim();
+    const log = { task: taskVal, time: new Date().toLocaleString('ar-SA', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long', hour: '2-digit', minute: '2-digit' }), timestamp: Date.now(), data: [] };
+    document.querySelectorAll('#entryBody tr').forEach(tr => { log.data.push({ code: tr.dataset.code, at: tr.querySelector('.att').checked, hs: tr.querySelector('.hws').checked, pa: tr.querySelector('.par').value, be: tr.querySelector('.beh').value, no: tr.querySelector('.not').value }); });
+    if (!db.classes[cur.cIdx].logs) db.classes[cur.cIdx].logs = {};
+    db.classes[cur.cIdx].logs[key] = log;
+    save();
+    alert("✅ تم الحفظ!");
+    showScreen('scClassDetails');
+    renderMonthsT();
+}
+
+// ============ ولي الأمر ============
+function updateStudentDropdown() {
+    const cls = db.classes[cur.cIdx];
+    const s = (cls?.students || []).find(x => x.code === cur.stCode);
+    if (!s) return;
+    document.getElementById('studentInfoDropdown').innerHTML = `<h4>📋 بيانات الطالب</h4><div class="info-row"><span>الاسم:</span><span>${s.name}</span></div><div class="info-row"><span>الكود:</span><span>${s.code}</span></div><div class="info-row"><span>الفصل:</span><span>${cls.name}</span></div><div class="info-row"><span>المدرسة:</span><span>${allSchoolsCache[cur.schoolCode]?.name || ''}</span></div><div class="info-row"><span>رقم ولي الأمر:</span><span>${s.parentPhone || 'غير مسجل'}</span></div><div class="info-row"><span>العنوان:</span><span>${s.address || 'غير مسجل'}</span></div><hr><button class="btn btn-ghost btn-sm" style="width:100%;" onclick="closeStudentDropdown()"><i class="fas fa-arrow-right"></i> رجوع</button>`;
+}
+
+function toggleStudentInfoDropdown() { document.getElementById('studentInfoDropdown').classList.toggle('show'); }
+function closeStudentDropdown() { document.getElementById('studentInfoDropdown').classList.remove('show'); }
+
+function checkPendingP() {
+    const cls = db.classes[cur.cIdx];
+    if (!cls) return;
+    let pending = [];
+    const timetable = cls.timetable || {};
+    const logs = cls.logs || {};
+    for (let day in timetable) {
+        (timetable[day] || '').split(',').map(l => l.trim()).filter(l => l).forEach(lesson => {
+            let relatedLogs = [];
+            for (let k in logs) { if (k.endsWith('-' + lesson)) relatedLogs.push({ k, ...logs[k] }); }
+            relatedLogs.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            if (relatedLogs.length > 0 && relatedLogs[0].task) {
+                const sData = (relatedLogs[0].data || []).find(d => d.code === cur.stCode);
+                if (!sData || !sData.hs) {
+                    const parts = relatedLogs[0].k.split('-');
+                    pending.push({ lesson: parts.slice(3).join('-') || lesson, day: parts[2] || day, week: parts[1] || '', month: parts[0] || '', task: relatedLogs[0].task, time: relatedLogs[0].time || '' });
+                }
+            }
+        });
+    }
+    const unique = [];
+    const seen = new Set();
+    pending.forEach(p => { const sig = p.lesson + p.task; if (!seen.has(sig)) { seen.add(sig);
+        unique.push(p); } });
+    document.getElementById('pendingHwList').innerHTML = unique.length === 0 ? '<div class="pending-card" style="background:#f0fdf4;border-right-color:var(--success);">✅ لا توجد واجبات متأخرة!</div>' : unique.map(p => `<div class="pending-card"><div class="hw-detail"><strong>📖 ${p.lesson}</strong><span>📝 "${p.task}"</span><span style="font-size:0.75rem;">🗓️ ${p.day} | أسبوع ${p.week} | ${p.month}</span></div><span class="badge badge-danger">❌ لم يحل</span></div>`).join('');
+}
+
+function renderMonthsP() {
+    const months = db.classes[cur.cIdx]?.months || [];
+    document.getElementById('pContentGrid').innerHTML = months.length === 0 ? '<div class="card" style="text-align:center;color:var(--secondary);grid-column:1/-1;">لا توجد سجلات.</div>' : months.map(m => `<div class="nav-card" onclick="openWeeksP('${m}')"><i class="fas fa-calendar-alt"></i> ${m}</div>`).join('');
+    togglePUI(false, "السجلات الشهرية");
+}
+
+function openWeeksP(m) { cur.month = m;
+    document.getElementById('pContentGrid').innerHTML = [1, 2, 3, 4].map(w => `<div class="nav-card" onclick="openDaysP(${w})">📅 الأسبوع ${w}</div>`).join('');
+    togglePUI(true, m, renderMonthsP); }
+
+function openDaysP(w) { cur.week = w;
+    document.getElementById('pContentGrid').innerHTML = DAYS.map(d => `<div class="nav-card" onclick="openLessonsP('${d}')">📆 ${d}</div>`).join('');
+    togglePUI(true, `الأسبوع ${w}`, () => openWeeksP(cur.month)); }
+
+function openLessonsP(d) {
+    cur.day = d;
+    const timetable = db.classes[cur.cIdx]?.timetable || {};
+    const ls = (timetable[d] || '').split(',').map(l => l.trim()).filter(l => l);
+    document.getElementById('pContentGrid').innerHTML = ls.length === 0 ? '<div class="card" style="text-align:center;color:var(--secondary);grid-column:1/-1;">لا توجد حصص.</div>' : ls.map(l => `<div class="nav-card" style="background:#e0f2fe" onclick="viewLogP('${l}')">📖 ${l}</div>`).join('');
+    togglePUI(true, d, () => openDaysP(cur.week));
+}
+
+function viewLogP(l) {
+    const key = `${cur.month}-${cur.week}-${cur.day}-${l}`;
+    const log = (db.classes[cur.cIdx]?.logs || {})[key];
+    if (!log) return alert("❌ لا يوجد رصد.");
+    const myD = (log.data || []).find(d => d.code === cur.stCode);
+    if (!myD) return alert("❌ لا توجد بياناتك.");
+    const prev = getPrevHw(l, cur.stCode);
+    document.getElementById('pContentGrid').classList.add('hidden');
+    const tl = document.getElementById('pTimeline');
+    tl.classList.remove('hidden');
+    tl.innerHTML = `<div class="card"><h3>📖 ${l}</h3><p><i class="fas fa-calendar"></i> ${log.time}</p><hr><p><strong>📝 الواجب:</strong> ${log.task || 'لا يوجد'}</p><p style="color:${prev.solved?'var(--success)':'var(--danger)'};">📋 الواجب السابق: ${prev.exists ? (prev.solved ? '✅ تم' : '❌ لم يحل') : 'ℹ️ لا يوجد'}</p><hr><p>✅ حضور: ${myD.at ? 'حاضر' : 'غائب'}</p><p>⭐ مشاركة: ${myD.pa}</p><p>😊 سلوك: ${myD.be}</p>${myD.no ? `<p>💬 ملاحظة: ${myD.no}</p>` : ''}</div><button class="btn btn-primary" style="width:100%; margin-top:10px;" onclick="document.getElementById('pContentGrid').classList.remove('hidden');document.getElementById('pTimeline').classList.add('hidden');openLessonsP('${cur.day}');"><i class="fas fa-arrow-right"></i> رجوع</button>`;
+}
+
+function togglePUI(s, t, b) {
+    document.getElementById('pNavTitle').innerText = t;
+    document.getElementById('pSubNav').classList.toggle('hidden', !s);
+    document.getElementById('pMainMenu').classList.toggle('hidden', s);
+    document.getElementById('pContentGrid').classList.remove('hidden');
+    document.getElementById('pTimeline').classList.add('hidden');
+    if (b) document.getElementById('pBackBtn').onclick = b;
+}
+
+function goToToday(isParent = false) {
+    const d = new Date();
+    const mN = d.toLocaleDateString('ar-SA', { month: 'long', year: 'numeric' });
+    const dN = d.toLocaleDateString('ar-SA', { weekday: 'long' });
+    const wN = Math.ceil(d.getDate() / 7);
+    const cls = db.classes[cur.cIdx];
+    if (!cls) return alert("❌ لا يوجد فصل");
+    if (!cls.months) cls.months = [];
+    if (!cls.months.includes(mN)) { cls.months.push(mN);
+        save(); }
+    cur.month = mN;
+    cur.week = wN;
+    cur.day = dN;
+    if (isParent) openLessonsP(dN);
+    else openLessonsT(dN);
+}
+
+// ============ الرسائل ============
+function loadSuggestions() {
+    const box = document.getElementById('inboxSection');
+    const list = document.getElementById('teacherMessages');
+    if (!box || !list) return;
+    const suggestions = db.suggestions || [];
+    if (suggestions.length > 0) { box.classList.remove('hidden');
+        list.innerHTML = suggestions.map((m, i) => `<div class="msg-card"><strong>👤 ${m.studentName || 'ولي أمر'}:</strong> ${m.text}<small style="display:block;">🕐 ${m.time || ''}</small><button onclick="deleteSuggestion(${i})" style="position:absolute;top:10px;left:10px;color:var(--danger);border:none;background:none;cursor:pointer;">🗑️</button></div>`).join(''); } else box.classList.add('hidden');
+}
+
+function deleteSuggestion(i) { if (!db.suggestions) db.suggestions = [];
+    db.suggestions.splice(i, 1);
+    save();
+    loadSuggestions(); }
+
+function showSuggestionBox() {
+    document.getElementById('suggestTarget').innerText = `📧 إلى معلم ${db.classes[cur.cIdx]?.name} | الطالب: ${cur.stCode}`;
+    document.getElementById('suggestText').value = '';
+    showScreen('scSuggestionBox');
+}
+
+function sendSuggestion() {
+    const t = document.getElementById('suggestText').value.trim();
+    if (!t) return alert("❌ اكتب رسالة");
+    const s = (db.classes[cur.cIdx]?.students || []).find(x => x.code === cur.stCode);
+    if (!s) return alert("❌ طالب غير موجود");
+    if (!db.suggestions) db.suggestions = [];
+    db.suggestions.push({ studentName: s.name, code: s.code, text: t, time: new Date().toLocaleString('ar-SA') });
+    save();
+    alert("✅ تم الإرسال!");
+    showScreen('scParentDash');
+}
+
+// ============ إدارة الطلاب ============
+function showStudentManager() {
+    if (!(cur.teacherPermissions || getDefaultPermissions()).addStudents && !cur.isManager) return alert('⛔ غير مصرح');
+    const cls = db.classes[cur.cIdx];
+    if (!cls) return;
+    document.getElementById('stFormContainer').classList.add('hidden');
+    document.getElementById('stTableBody').innerHTML = (cls.students || []).map((s, i) => `<tr><td>${s.name}</td><td><code>${s.code}</code></td><td>${s.parentPhone || '<span style="color:#ccc;">غير مسجل</span>'}</td><td>${s.address || '<span style="color:#ccc;">غير مسجل</span>'}</td><td><button class="btn btn-danger btn-sm" onclick="deleteStudent(${i})"><i class="fas fa-trash"></i></button></td></tr>`).join('');
+    showScreen('scStudents');
+}
+
+function deleteStudent(i) { if (!confirm("متأكد؟")) return;
+    db.classes[cur.cIdx].students.splice(i, 1);
+    save();
+    showStudentManager(); }
+
+function addStForm() {
+    document.getElementById('stFormContainer').classList.remove('hidden');
+    document.getElementById('stFormContainer').innerHTML = `<h4><i class="fas fa-user-plus"></i> إضافة طالب</h4><div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;"><div><label>الاسم *</label><input type="text" id="stName" placeholder="اسم الطالب"></div><div><label>الكود *</label><input type="text" id="stCode" placeholder="كود فريد"></div><div><label>رقم ولي الأمر</label><input type="text" id="stPhone" placeholder="05xxxxxxxx"></div><div><label>العنوان</label><input type="text" id="stAddress" placeholder="العنوان"></div></div><button class="btn btn-success" style="width:100%; margin-top:12px;" onclick="saveNewStudent()"><i class="fas fa-save"></i> حفظ</button><button class="btn btn-ghost" style="width:100%; margin-top:5px;" onclick="document.getElementById('stFormContainer').classList.add('hidden')">إلغاء</button>`;
+}
+
+function saveNewStudent() {
+    const name = document.getElementById('stName').value.trim();
+    const code = document.getElementById('stCode').value.trim();
+    if (!name || !code) return alert("❌ الاسم والكود مطلوبان");
+    if (!db.classes[cur.cIdx].students) db.classes[cur.cIdx].students = [];
+    if (db.classes[cur.cIdx].students.find(s => s.code === code)) return alert("❌ الكود موجود!");
+    db.classes[cur.cIdx].students.push({ name, code, parentPhone: document.getElementById('stPhone').value.trim(), address: document.getElementById('stAddress').value.trim() });
+    save();
+    alert("✅ تمت الإضافة!");
+    showStudentManager();
+}
+
+function importXL(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        try {
+            const data = new Uint8Array(e.target.result);
+            const wb = XLSX.read(data, { type: 'array' });
+            const json = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+            if (!json || json.length === 0) return alert("❌ الملف فارغ!");
+            let added = 0;
+            json.forEach(row => { if (row.الاسم && row.الكود) { const code = String(row.الكود); if (!db.classes[cur.cIdx].students.find(s => s.code === code)) { db.classes[cur.cIdx].students.push({ name: String(row.الاسم), code, parentPhone: row['رقم ولي الأمر'] ? String(row['رقم ولي الأمر']) : '', address: row['العنوان'] ? String(row['العنوان']) : '' });
+                    added++; } } });
+            save();
+            alert(`✅ تم استيراد ${added} طالباً!`);
+            showStudentManager();
+        } catch (err) { alert("❌ خطأ: " + err.message); }
+    };
+    reader.readAsArrayBuffer(file);
+    input.value = '';
+}
+
+function addMonthPrompt() {
+    if (!(cur.teacherPermissions || getDefaultPermissions()).addMonths && !cur.isManager) return alert('⛔ غير مصرح');
+    const m = prompt("اسم الشهر:");
+    if (m && m.trim()) { if (!db.classes[cur.cIdx].months) db.classes[cur.cIdx].months = []; if (!db.classes[cur.cIdx].months.includes(m.trim())) { db.classes[cur.cIdx].months.push(m.trim());
+            save();
+            alert("✅ تم!");
+            renderMonthsT(); } else alert("⚠️ موجود."); }
+}
+
+function addClass() {
+    if (!(cur.teacherPermissions || getDefaultPermissions()).addClasses && !cur.isManager) return alert('⛔ غير مصرح');
+    const n = prompt("اسم الفصل:");
+    if (n && n.trim()) { db.classes.push({ name: n.trim(), students: [], timetable: {}, months: [], logs: {} });
+        save(); if (cur.isManager) showManagerClasses(); else renderClasses();
+        alert("✅ تم!"); }
+}
+
+// ============ الجدول الذكي ============
+function showTimetableSetup() {
+    const perm = cur.teacherPermissions || getDefaultPermissions();
+    if (!perm.editTimetable && !cur.isManager) return alert('⛔ غير مصرح');
+    if (!db.subjects || db.subjects.length === 0) db.subjects = ['اللغة العربية', 'الرياضيات', 'العلوم'];
+    const cls = db.classes[cur.cIdx];
+    if (!cls) return;
+    const timetable = cls.timetable || {};
+    document.getElementById('ttBody').innerHTML = DAYS.map(d => {
+        const daySubjects = (timetable[d] || '').split(',').map(s => s.trim()).filter(s => s);
+        return `<tr><td><strong>${d}</strong></td><td><div style="display:flex; flex-wrap:wrap; gap:5px; margin:5px 0;">${db.subjects.map(subject => `<label style="display:flex; align-items:center; gap:3px; background:#f1f5f9; padding:5px 10px; border-radius:20px; font-size:0.85rem; cursor:pointer;"><input type="checkbox" class="tt-check" data-day="${d}" value="${subject}" ${daySubjects.includes(subject) ? 'checked' : ''} onchange="updateTimetablePreview('${d}')"> ${subject}</label>`).join('')}</div><input type="hidden" class="tt-i-hidden" data-day="${d}" value="${timetable[d] || ''}"><small id="preview-${d}" style="color:var(--primary);">${daySubjects.length > 0 ? '📋 ' + daySubjects.join(' ← ') : 'لم تختر مواد'}</small></td></tr>`;
+    }).join('');
+    showScreen('scTimetableSetup');
+}
+
+function updateTimetablePreview(day) {
+    const checked = Array.from(document.querySelectorAll(`.tt-check[data-day="${day}"]:checked`)).map(cb => cb.value);
+    document.getElementById(`preview-${day}`).innerHTML = checked.length > 0 ? '📋 ' + checked.join(' ← ') : 'لم تختر مواد';
+    document.querySelector(`.tt-i-hidden[data-day="${day}"]`).value = checked.join(',');
+}
+
+function saveTimetable() {
+    if (!db.classes[cur.cIdx].timetable) db.classes[cur.cIdx].timetable = {};
+    document.querySelectorAll('.tt-i-hidden').forEach(input => { db.classes[cur.cIdx].timetable[input.dataset.day] = input.value; });
+    save();
+    alert("✅ تم حفظ الجدول!");
+    showScreen('scClassDetails');
+}
+
+// ============ التقارير ============
+function showReports() {
+    document.getElementById('repSearch').value = '';
+    document.getElementById('searchSuggestions').classList.add('hidden');
+    document.getElementById('studentPreview').classList.add('hidden');
+    showScreen('scReports');
+}
+
+function collectAllData() {
+    let allData = [];
+    const perm = cur.teacherPermissions || {};
+    const allowedClasses = perm.classAccess === 'all' ? db.classes.map((_, i) => i) : (perm.classAccess || []);
+    const allowedSubjects = perm.allowedSubjects === 'all' ? null : (perm.allowedSubjects || null);
+
+    db.classes.forEach((cls, classIndex) => {
+        if (!cur.isManager && !cur.isParent && !allowedClasses.includes(classIndex)) return;
+
+        const logs = cls.logs || {};
+        for (let k in logs) {
+            const log = logs[k];
+            const parts = k.split('-');
+            const lessonName = parts.slice(3).join('-') || k;
+
+            if (!cur.isManager && !cur.isParent && allowedSubjects && !allowedSubjects.includes(lessonName)) continue;
+
+            (log.data || []).forEach(d => {
+                if (cur.isParent && d.code !== cur.stCode) return;
+
+                const student = (cls.students || []).find(s => s.code === d.code);
+                allData.push({
+                    "الفصل": cls.name,
+                    "الشهر": parts[0] || '',
+                    "الأسبوع": parts[1] || '',
+                    "اليوم": parts[2] || '',
+                    "الحصة": lessonName,
+                    "تاريخ الرصد": log.time || '',
+                    "الطالب": student ? student.name : d.code,
+                    "الكود": d.code,
+                    "حضور": d.at ? 'حاضر' : 'غائب',
+                    "حل الواجب": d.hs ? 'تم' : 'لم يتم',
+                    "مشاركة": d.pa || '',
+                    "سلوك": d.be || '',
+                    "ملاحظة": d.no || '',
+                    "الواجب": log.task || ''
+                });
+            });
+        }
+    });
+    return allData;
+}
+
+function exportData(type) {
+    let allData = collectAllData();
+    if (type === 'day') { const today = new Date().toLocaleDateString('ar-SA', { weekday: 'long' });
+        allData = allData.filter(d => d["اليوم"] === today); }
+    if (allData.length === 0) return alert("⚠️ لا توجد بيانات!");
+    try {
+        const ws = XLSX.utils.json_to_sheet(allData);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, type === 'day' ? "تقرير اليوم" : "تقرير شامل");
+        XLSX.writeFile(wb, type === 'day' ? 'تقرير_اليوم.xlsx' : 'تقرير_شامل.xlsx');
+        alert("✅ تم التصدير!");
+    } catch (err) { alert("❌ فشل: " + err.message); }
+}
+
+function showSuggestions(query) {
+    const box = document.getElementById('searchSuggestions');
+    const preview = document.getElementById('studentPreview');
+    if (!query || query.trim().length < 1) { box.classList.add('hidden'); preview.classList.add('hidden'); return; }
+    
+    const q = query.trim().toLowerCase();
+    const perm = cur.teacherPermissions || {};
+    const allowedClasses = perm.classAccess === 'all' ? db.classes.map((_, i) => i) : (perm.classAccess || []);
+    
+    let matches = [];
+    db.classes.forEach((cls, classIndex) => {
+        // ✅ السطر السحري: تخطي الفصول غير المسموحة
+        if (!cur.isManager && !cur.isParent && !allowedClasses.includes(classIndex)) return;
+        
+        (cls.students || []).forEach(s => {
+            if (s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q)) {
+                matches.push({ ...s, className: cls.name, classIndex: classIndex });
+            }
+        });
+    });
+    
+    const unique = [];
+    const seenCodes = new Set();
+    matches.forEach(m => { if (!seenCodes.has(m.code)) { seenCodes.add(m.code); unique.push(m); } });
+    
+    if (unique.length > 0) {
+        box.innerHTML = unique.map(m => `<div style="padding:12px; cursor:pointer; border-bottom:1px solid #f1f5f9;" onclick="selectStudentForReport('${m.code}','${m.name}','${m.className}')" onmouseover="this.style.background='#f0f9ff'" onmouseout="this.style.background='white'"><strong>${m.name}</strong> - <code>${m.code}</code> <small>(${m.className})</small></div>`).join('');
+        box.classList.remove('hidden');
+    } else {
+        box.innerHTML = '<div style="padding:12px; color:var(--secondary);">لا توجد نتائج في فصولك</div>';
+        box.classList.remove('hidden');
+        preview.classList.add('hidden');
+    }
+}
+
+function selectStudentForReport(code, name, className) {
+    document.getElementById('repSearch').value = name;
+    document.getElementById('searchSuggestions').classList.add('hidden');
+    cur.stCode = code;
+    document.getElementById('studentPreview').classList.remove('hidden');
+    document.getElementById('studentPreview').innerHTML = `<strong>👤 ${name}</strong> | <code>${code}</code> | 📚 ${className}<br><small style="color:var(--success);">✅ جاهز للتصدير</small>`;
+}
+
+function exportStudentReport() {
+    const code = cur.stCode;
+    if (!code) return alert("❌ حدد طالباً");
+    let studentData = [];
+    let studentName = '';
+    db.classes.forEach(cls => {
+        const s = (cls.students || []).find(x => x.code === code);
+        if (s) {
+            studentName = s.name;
+            const logs = cls.logs || {};
+            for (let k in logs) {
+                const log = logs[k];
+                const d = (log.data || []).find(x => x.code === code);
+                if (d) {
+                    const parts = k.split('-');
+                    studentData.push({ "الفصل": cls.name, "الشهر": parts[0] || '', "الأسبوع": parts[1] || '', "اليوم": parts[2] || '', "الحصة": parts.slice(3).join('-') || k, "تاريخ الرصد": log.time || '', "حضور": d.at ? 'حاضر' : 'غائب', "حل الواجب": d.hs ? 'تم' : 'لم يتم', "مشاركة": d.pa || '', "سلوك": d.be || '', "ملاحظة": d.no || '', "الواجب": log.task || '' });
+                }
+            }
+        }
+    });
+    if (studentData.length === 0) return alert("⚠️ لا توجد بيانات!");
+    try {
+        const summary = [{ "": "=== ملخص ===", "الطالب": studentName, "الكود": code, "الحصص": studentData.length }, {}, ...studentData];
+        const ws = XLSX.utils.json_to_sheet(summary);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "تقرير الطالب");
+        XLSX.writeFile(wb, `تقرير_${studentName.replace(/\s/g,'_')}.xlsx`);
+        alert("✅ تم!");
+        document.getElementById('studentPreview').classList.add('hidden');
+        document.getElementById('repSearch').value = '';
+    } catch (err) { alert("❌ فشل: " + err.message); }
+}
+
+// ============ إغلاق القوائم ============
+document.addEventListener('click', function(e) {
+    const menu = document.getElementById('studentInfoDropdown');
+    const toggle = document.querySelector('.dropdown-toggle');
+    if (menu && menu.classList.contains('show') && toggle && !menu.contains(e.target) && !toggle.contains(e.target)) menu.classList.remove('show');
+    const sugBox = document.getElementById('searchSuggestions');
+    const repSearch = document.getElementById('repSearch');
+    if (sugBox && repSearch && !sugBox.contains(e.target) && e.target !== repSearch) sugBox.classList.add('hidden');
+});
+
+console.log('🚀 نظام رائد v10.0 - مواد دراسية ذكية | صلاحيات متقدمة | جاهز');
+</script>
+</body>
+          </html>
